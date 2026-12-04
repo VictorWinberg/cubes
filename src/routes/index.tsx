@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PlankPlanner } from "@/components/PlankPlanner";
 import { Viewport, type ViewportPiece } from "@/components/Viewport";
 import { Btn, ColorField, Range, Section, Segmented, Toggle } from "@/components/ui-bits";
 import { cloneTetracubeBox444Pieces } from "@/geometry/tetracubeBox444";
@@ -100,6 +101,8 @@ const sceneHolesFrom = (prev: HoleSettings): HoleSettings => ({ ...prev, enabled
 function App() {
   const list = SHAPES;
   const [mode, setMode] = useState<AppMode>("lab");
+  /** Plank marking-out plan, drawn over the 3D view; the mode underneath is kept. */
+  const [plankView, setPlankView] = useState(false);
   const [index, setIndex] = useState(0);
   const [voxels, setVoxels] = useState<Voxel[]>(SHAPES[0]!.voxels);
   const [frame, setFrame] = useState(0);
@@ -414,7 +417,7 @@ function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || plankView) return;
       if (e.key === "Enter" && !e.repeat && mode === "scene") {
         e.preventDefault();
         addRandomToSceneRef.current();
@@ -512,7 +515,7 @@ function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mode, nextRandomPieceInScene]);
+  }, [mode, plankView, nextRandomPieceInScene]);
 
   const fileName = `tetrocube-${(name ?? "custom").split(" ")[0]!.replace(/\W/g, "").toLowerCase()}`;
   const mat = { matte: [0, 0.95], satin: [0.05, 0.5], plastic: [0, 0.25], metal: [0.9, 0.3] }[
@@ -557,15 +560,19 @@ function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground lg:h-screen lg:flex-row lg:overflow-hidden">
-      <aside className="order-2 w-full shrink-0 border-border bg-card lg:order-1 lg:w-80 lg:overflow-y-auto lg:border-r">
+      <aside
+        className={`order-2 w-full shrink-0 border-border bg-card lg:order-1 lg:w-80 lg:overflow-y-auto lg:border-r ${plankView ? "[&>section:nth-of-type(n+2)]:hidden" : ""}`}
+      >
         <header className="hidden border-b border-border px-4 py-4 lg:block">
           <Logo mode={mode} />
         </header>
 
         <Section title="Mode">
-          <Segmented<AppMode>
-            value={mode}
+          <Segmented<AppMode | "plank">
+            value={plankView ? "plank" : mode}
             onChange={(v) => {
+              setPlankView(v === "plank");
+              if (v === "plank") return;
               switchMode(v);
               setEditMode(false);
               setSelected(null);
@@ -575,9 +582,10 @@ function App() {
               { v: "lab", l: "Shape lab" },
               { v: "scene", l: "Stack scene" },
               { v: "solver", l: "4³ solver" },
+              { v: "plank", l: "Plank" },
             ]}
           />
-          <p className="text-xs text-muted-foreground">
+          <p className={`text-xs text-muted-foreground ${plankView ? "hidden" : ""}`}>
             {mode === "lab"
               ? "Design a single 4-cube piece, then add it to the stack."
               : mode === "solver"
@@ -992,7 +1000,12 @@ function App() {
         </Section>
       </aside>
 
-      <main className="order-1 flex min-w-0 flex-1 flex-col lg:order-2">
+      <main className="relative order-1 flex min-w-0 flex-1 flex-col lg:order-2">
+        {plankView && (
+          <div className="absolute inset-0 z-10">
+            <PlankPlanner />
+          </div>
+        )}
         <div className="flex items-center justify-between border-b border-border bg-card px-4 py-3 lg:hidden">
           <Logo mode={mode} />
         </div>
