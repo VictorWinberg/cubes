@@ -564,7 +564,7 @@ function App() {
         className={`order-2 w-full shrink-0 border-border bg-card lg:order-1 lg:w-80 lg:overflow-y-auto lg:border-r ${plankView ? "[&>section:nth-of-type(n+2)]:hidden" : ""}`}
       >
         <header className="hidden border-b border-border px-4 py-4 lg:block">
-          <Logo mode={mode} />
+          <Logo mode={plankView ? "plank" : mode} />
         </header>
 
         <Section title="Mode">
@@ -1001,14 +1001,15 @@ function App() {
       </aside>
 
       <main className="relative order-1 flex min-w-0 flex-1 flex-col lg:order-2">
+        <div className="flex items-center justify-between border-b border-border bg-card px-4 py-3 lg:hidden">
+          <Logo mode={plankView ? "plank" : mode} />
+        </div>
+        <div className="relative flex min-h-0 flex-1 flex-col">
         {plankView && (
           <div className="absolute inset-0 z-10">
             <PlankPlanner />
           </div>
         )}
-        <div className="flex items-center justify-between border-b border-border bg-card px-4 py-3 lg:hidden">
-          <Logo mode={mode} />
-        </div>
         <div className="viewport-bg relative h-[58vh] lg:h-auto lg:flex-1">
           <Viewport
             frameVoxels={worldVoxels}
@@ -1116,14 +1117,19 @@ function App() {
             </Btn>
           </div>
         </footer>
+        </div>
       </main>
     </div>
   );
 }
 
-function Logo({ mode }: { mode: AppMode }) {
-  const subtitle =
-    mode === "scene" ? "stack puzzle" : mode === "solver" ? "4³ polycube solver" : "4-cube shape lab";
+function Logo({ mode }: { mode: AppMode | "plank" }) {
+  const subtitle = {
+    lab: "4-cube shape lab",
+    scene: "stack puzzle",
+    solver: "4³ polycube solver",
+    plank: "plank cutting plan",
+  }[mode];
   return (
     <div className="flex items-center gap-2.5">
       <div className="grid h-7 w-7 grid-cols-2 gap-0.5">
