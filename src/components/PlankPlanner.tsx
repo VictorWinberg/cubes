@@ -20,7 +20,6 @@ const FILL: Record<FlatKind, string> = {
   S: "#eec08f",
 };
 
-/** Outline of a set of cells as an SVG path, in pixels. */
 const outline = (cells: Cell[]) => {
   const has = new Set(cells.map(([x, y]) => `${x},${y}`));
   const line = (x1: number, y1: number, x2: number, y2: number) =>
@@ -35,7 +34,6 @@ const outline = (cells: Cell[]) => {
     .join("");
 };
 
-/** The plank from above: pieces to mark out, and each spare cube crossed out. */
 function PlankDrawing({ flat }: { flat: FlatLayout }) {
   const { width: W, length: N } = flat;
   return (
@@ -95,11 +93,9 @@ function PlankDrawing({ flat }: { flat: FlatLayout }) {
 
 const heading = "font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground";
 
-/** Marking-out plan for sawing solid flat tetracubes from a plank with a straight saw. */
 export function PlankPlanner() {
   const [counts, setCounts] = useState<PieceCounts>(DEFAULT_COUNTS);
   const [width, setWidth] = useState(3);
-  // The layout search takes a second or two; keep the controls responsive while it runs.
   const input = useDeferredValue(useMemo(() => ({ counts, width }), [counts, width]));
   const flat = useMemo(() => layoutFlat(input.counts, input.width), [input]);
 
@@ -116,9 +112,9 @@ export function PlankPlanner() {
           fmt={(v) => `${v} units`}
         />
         <h3 className={heading}>Flat pieces</h3>
-        {FLAT_KINDS.map(({ kind, label }) => (
+        {FLAT_KINDS.map((kind) => (
           <div key={kind} className="flex items-center justify-between text-sm">
-            <span>{label}</span>
+            <span>{kind}</span>
             <span className="flex items-center gap-1">
               {[-1, 1].map((d) => (
                 <Btn
